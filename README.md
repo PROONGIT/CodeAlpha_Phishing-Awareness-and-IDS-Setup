@@ -38,6 +38,56 @@ This internship program offers hands-on experience in cybersecurity principles a
 
 ---
 
+# 🐍 Python Script - Basic Network Sniffer
+
+---
+
+## ✅ TASK 1 :
+
+● Build a Python program to capture network traffic packets.
+
+● Analyze captured packets to understand their structure and content.
+
+● Learn how data flows through the network and the basics of protocols.
+
+● Use libraries like `scapy` or `socket` for packet capturing.
+
+● Display useful information such as source/destination IPs, protocols and payloads.
+
+---
+
+## 💎 My built solution
+
+I wrote a Pyhton script **`network_sniffer.py`**, a Scapy-based sniffer that decodes Ethernet, IP, TCP/UDP/ICMP, ARP and DNS, and shows payloads.
+
+The code file is available at **`/Task1/network_sniffer.py`**.
+
+**What it does**
+- It captures packets live with `sniff()` and decodes them layer by layer: Ethernet, then ARP or IPv4/IPv6, then TCP, UDP or ICMP, then DNS.
+- It prints source and destination IPs and ports, TTL, TCP flags, sequence numbers and the service name (HTTP, SSH, DNS and so on).
+- It shows payloads as a hex plus ASCII dump with `-p`.
+- It prints a protocol summary when you stop, and can save the capture as a `.pcap` file for Wireshark.
+
+**How to run it**
+```bash
+pip install scapy
+sudo python3 network_sniffer.py -c 20             # capture 20 packets
+sudo python3 network_sniffer.py -f "tcp port 80" -p   # HTTP with payloads
+sudo python3 network_sniffer.py -f "udp port 53" -w dns.pcap
+```
+The other options are `-i` for the interface and `-e` to show MAC addresses. The filters use standard BPF syntax.
+
+**Things to try**
+- Run `ping 8.8.8.8` in another terminal and watch the ICMP echo request and reply.
+- Run `curl http://example.com` with `-p` and you'll see the TCP handshake (SYN, SYN-ACK, ACK) followed by the plaintext HTTP request. HTTPS payloads will look like random bytes because they are encrypted.
+- Run `nslookup` and compare the DNS query with its response.
+
+Only capture on networks you own or are authorized to monitor.
+
+If you want to go further, I can add a raw-`socket` version with no Scapy dependency, or a session or flow tracker.
+
+---
+
 # 🪝 Phishing Awareness Training - Online web app
 
 ---
