@@ -94,6 +94,8 @@ It saves everything automatically when you run `sudo python3 network_sniffer.py`
 
 ### 📜 Files saved in each capture folder
 
+These are what each saved file contains.
+
 |File	|Contents|
 |-----|-----|
 |capture.pcap|	Every packet, readable in Wireshark.
@@ -136,7 +138,7 @@ The other options are `-i` for the interface and `-e` to show MAC addresses. The
 
 ---
 
-### Options (all optional)
+### 👉 Options (all optional)
 
 -i interface, -c packet count, -f BPF filter, -l to list interfaces.
 
@@ -152,7 +154,7 @@ The other options are `-i` for the interface and `-e` to show MAC addresses. The
 
 ---
 
-### Things to try
+### 👉 Things to try
 
 - Run `ping 8.8.8.8` in another terminal and watch the ICMP echo request and reply.
 
