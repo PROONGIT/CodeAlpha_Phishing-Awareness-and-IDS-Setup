@@ -162,11 +162,13 @@ The other options are `-i` for the interface and `-e` to show MAC addresses. The
 
 ---
 
-## ⚖️ Disclaimer
+## ⚖️ Liability Disclaimer
 
-Only capture on networks you own or are authorized to monitor.
+Only capture on networks you own or have written authorization to monitor.
 
+This project is conducted in a controlled environment for educational purposes only. These techniques must never be applied to any system without explicit written permission from the owner.
 
+Do not use anything from here to break the law. The author and CodeAlpha are not responsible for what you do with this knowledge. Every action you take is your own responsibility. Misuse can lead to criminal charges, heavy fines, loss of your job and a permanent record. 
 
 ---
 
