@@ -58,33 +58,115 @@ This internship program offers hands-on experience in cybersecurity principles a
 
 ## 💎 My built solution
 
-I wrote a Pyhton script **`network_sniffer.py`**, a Scapy-based sniffer that decodes Ethernet, IP, TCP/UDP/ICMP, ARP and DNS, and shows payloads.
+I wrote a Pyhton script **`network_sniffer.py`**, a Scapy-based sniffer that decodes Ethernet, IP, TCP/UDP/ICMP, ARP and DNS. It shows the Ethernet layer and payloads in the terminal, and saves everything to ./captures/capture_<timestamp>/.
 
 The code file is available at **`/Task1/network_sniffer.py`**.
 
-**What it does**
-- It captures packets live with `sniff()` and decodes them layer by layer: Ethernet, then ARP or IPv4/IPv6, then TCP, UDP or ICMP, then DNS.
-- It prints source and destination IPs and ports, TTL, TCP flags, sequence numbers and the service name (HTTP, SSH, DNS and so on).
-- It shows payloads as a hex plus ASCII dump with `-p`.
-- It prints a protocol summary when you stop, and can save the capture as a `.pcap` file for Wireshark.
+---
 
-**How to run it**
+## 💎 What it does
+
+It captures packets live with `sniff()` and decodes them layer by layer: Ethernet, then ARP or IPv4/IPv6, then TCP, UDP or ICMP, then DNS. Plain HTTP requests and responses are also recognised.
+
+It prints source and destination IPs and ports, TTL, TCP flags, sequence numbers and the service name (HTTP, SSH, DNS and so on).
+
+It shows payloads as a hex plus ASCII dump by default in the terminal. `--no-payload` hides them there, and they always stay in `packets.log`.
+
+It saves everything automatically when you run `sudo python3 network_sniffer.py` with no options, into `./captures/capture_<timestamp>/`:
+
+  - `capture.pcap`, `dns.pcap` and `http.pcap` for Wireshark.
+    
+  - `packets.log` with the full decoded text, and `packets.csv` with one row per packet.
+    
+  - `summary.txt` and `summary.json`.
+    
+  When you stop (Ctrl+C), it prints a summary covering:
+  
+  - packet and byte totals, duration and packets per second;
+  
+  - a per-protocol breakdown;
+  
+  - the top talkers, conversations and ports;
+  
+  - the DNS names queried and the HTTP requests seen.
+ 
+---
+
+### 📜 Files saved in each capture folder
+
+|File	|Contents|
+|-----|-----|
+|capture.pcap|	Every packet, readable in Wireshark.
+|dns.pcap	|DNS only, the same as -f "udp port 53".
+|http.pcap	|Plain HTTP only, the same as -f "tcp port 80".
+|packets.log|	Every packet fully decoded, with payload dumps.
+|packets.csv	|One row per packet, for Excel or pandas.
+|summary.txt and summary.json|	The summary, as text and as JSON.
+
+The .pcap files are written packet by packet, so Ctrl+C or kill never loses data.
+
+---
+
+### 🎯 What the summary reports
+
+The summary reports :
+
+- Packet and byte totals, duration and packets per second.
+
+- A per-protocol breakdown with packet counts, bytes and percentages.
+
+- The top source IPs, the top conversations and the top destination ports.
+
+- Every DNS name that was queried.
+
+- Every HTTP request line, with its Host header.
+
+---
+
+## 💎 How to run it
+
+To run **`network_sniffer.py`**, install scapy then run the script as below:
+
 ```bash
 pip install scapy
-sudo python3 network_sniffer.py -c 20             # capture 20 packets
-sudo python3 network_sniffer.py -f "tcp port 80" -p   # HTTP with payloads
-sudo python3 network_sniffer.py -f "udp port 53" -w dns.pcap
+sudo python3 network_sniffer.py 
 ```
+
 The other options are `-i` for the interface and `-e` to show MAC addresses. The filters use standard BPF syntax.
 
-**Things to try**
+---
+
+### Options (all optional)
+
+-i interface, -c packet count, -f BPF filter, -l to list interfaces.
+
+-t stops after a number of seconds.
+
+-o sets the output folder.
+
+-q turns off terminal output while still saving files.
+
+--no-payload and --no-ether hide those parts in the terminal only.
+
+--no-save writes no files.
+
+---
+
+### Things to try
+
 - Run `ping 8.8.8.8` in another terminal and watch the ICMP echo request and reply.
+
 - Run `curl http://example.com` with `-p` and you'll see the TCP handshake (SYN, SYN-ACK, ACK) followed by the plaintext HTTP request. HTTPS payloads will look like random bytes because they are encrypted.
+
 - Run `nslookup` and compare the DNS query with its response.
+
+---
+
+## ⚖️ Disclaimer
 
 Only capture on networks you own or are authorized to monitor.
 
-If you want to go further, I can add a raw-`socket` version with no Scapy dependency, or a session or flow tracker.
+
 
 ---
 
