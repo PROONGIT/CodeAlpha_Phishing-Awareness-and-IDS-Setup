@@ -1,112 +1,205 @@
 # Secure Code Review — Flask Notes App
 
-**Language / app audited:** Python 3 + Flask (small web app: register, login, search, notes, file upload/download, admin tools)
-**Methods:** (1) static analysis with Bandit 1.9, (2) manual code review against the OWASP Top 10 / CWE, (3) proof-of-concept exploit tests run against the vulnerable and the fixed version.
-**Files:** `vulnerable_app.py` (before), `secure_app.py` (after), `exploit_tests.py` (verification), `bandit_before.txt`, `bandit_after.txt`
+**Application audited:** a small Python 3 / Flask web app (`vulnerable_app.py`, 108 lines): register, login, search, notes, file upload/download, an admin page, a ping tool and a "restore" endpoint.
+**Goal:** find security vulnerabilities with (A) a static analyzer and (B) manual inspection, fix them, and prove the fixes work.
+**Important:** this app was written for the exercise with typical flaws built in. Never run `vulnerable_app.py` on a network you do not control.
 
 ---
 
-## 1. Summary
+## 1. Results at a glance
 
-| | Before | After |
+| Source | What it produced | Distinct vulnerabilities |
 |---|---|---|
-| Bandit findings | 12 (5 High, 4 Medium, 3 Low) | 3 (all Low, informational) |
-| Real vulnerabilities found | 17 | 0 exploitable |
-| Exploit tests that succeeded | 12 / 12 | 0 / 12 |
+| **A. Static analysis (Bandit)** | 12 raw alerts (5 High, 4 Medium, 3 Low) | **6** |
+| **B. Manual inspection** | issues Bandit did not report | **11** |
+| **Total findings** | | **17** |
 
-**Key lesson:** Bandit caught only 8 of the 17 real problems. It does **not** detect XSS/SSTI, IDOR, CSRF, path traversal, open redirects, or broken access control, because these are logic and data-flow flaws. Static analysis and manual review are complementary; neither is enough alone.
+Bandit's 12 alerts collapse into 6 real vulnerabilities, because several alerts describe the same flaw (3 MD5 alerts, 2 SQL alerts, 2 pickle alerts, 2 subprocess alerts, 2 Flask-startup alerts). Bandit found **6 of 17 (35%)**; the other 11 were found only by reading the code and testing it.
 
 ---
 
-## 2. Findings
+## 2. Step-by-step procedure (reproduce everything)
 
-Severity is a judgement combining impact and ease of exploitation.
+### Step 1: Prepare the environment
+```bash
+mkdir audit && cd audit
+python3 -m venv venv && source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install flask bandit
+```
+Put these files in the folder: `vulnerable_app.py`, `secure_app.py`, `exploit_tests.py`.
 
-| # | Vulnerability | Location | CWE / OWASP | Severity | Found by |
+### Step 2: Select the language and application
+Python + Flask was chosen because it is widely used for web back ends and you already know Python. The same flaw classes exist in Java (Spring, Android) and JavaScript (Node/Express).
+
+### Step 3: Run the static analyzer on the vulnerable app
+```bash
+bandit -r vulnerable_app.py -f txt -o bandit_before.txt
+cat bandit_before.txt
+```
+Read each alert: rule ID (e.g. B608), severity, confidence, CWE, line number. Result: 12 alerts → Part A below.
+
+### Step 4: Manual inspection
+Static analysis has blind spots, so read the code route by route and ask these questions for each one:
+
+1. **Input:** where does user data enter (form, query string, cookie, file, body)?
+2. **Sink:** where does it end up (SQL, shell, template, file path, redirect, deserializer, HTML)?
+3. **Access control:** who is allowed to call this? Is it checked on the server, per object?
+4. **State change:** can a third-party site trigger it (CSRF)?
+5. **Secrets and crypto:** how are passwords, keys and sessions handled?
+6. **Output:** what does the response leak (hashes, user input, errors, headers)?
+
+Result: 11 additional issues → Part B below. Each was confirmed with a proof of concept (Step 5).
+
+### Step 5: Prove each finding by exploiting it (on your own machine only)
+Start the vulnerable app in its own folder (this creates `app.db` and `uploads/` there):
+```bash
+mkdir live && cd live && cp ../vulnerable_app.py . && python vulnerable_app.py &
+B=http://127.0.0.1:5000
+```
+Then run the commands listed with each finding in Part A and Part B. Stop the server afterwards (`pkill -f vulnerable_app.py`).
+
+### Step 6: Run the automated exploit comparison
+```bash
+python exploit_tests.py
+```
+It loads both apps, replays 12 attacks against each, and prints `EXPLOITED` / `blocked`.
+
+### Step 7: Fix the code
+Apply the remediations in section 5 (already implemented in `secure_app.py`).
+
+### Step 8: Re-scan and re-test
+```bash
+bandit -r secure_app.py -f txt -o bandit_after.txt
+python exploit_tests.py
+```
+To run the secure app itself:
+```bash
+export APP_SECRET_KEY=$(python -c "import secrets;print(secrets.token_hex(32))")
+export APP_ADMIN_PASSWORD='ChangeMe-Long-Passphrase1'
+export APP_HTTPS=0          # only for local HTTP testing; leave unset behind HTTPS
+python secure_app.py
+```
+
+### Step 9: Document
+Record for each finding: description, location, CWE/OWASP category, severity, how it was found, proof of concept, fix, and verification result (this report).
+
+---
+
+## 3. Part A — Findings reported by Bandit (static analysis)
+
+### A.1 Raw Bandit alerts (12)
+
+| # | Rule | Sev. / Conf. | CWE | Line | Alert |
 |---|---|---|---|---|---|
-| 1 | SQL injection (login bypass: `admin' --`) | `/login`, `/register` | CWE-89 · A03 Injection | **Critical** | Bandit + manual |
-| 2 | OS command injection (`host=1.1.1.1;id`) | `/ping` | CWE-78 · A03 | **Critical** | Bandit |
-| 3 | Insecure deserialization → remote code execution (`pickle.loads`) | `/restore` | CWE-502 · A08 | **Critical** | Bandit |
-| 4 | Debug mode on (Werkzeug console = RCE) + bound to `0.0.0.0` | `app.run` | CWE-94 / CWE-605 · A05 | **Critical** | Bandit |
-| 5 | Broken access control: admin decided by client-set cookie `is_admin=1` | `/admin/users` | CWE-639/285 · A01 | **Critical** | Manual |
-| 6 | Server-side template injection (`{{7*7}}` → 49, leads to RCE) | `/search` | CWE-1336 · A03 | **Critical** | Manual |
-| 7 | Path traversal on download (`../secret.txt`) | `/download` | CWE-22 · A01 | **High** | Manual |
-| 8 | Path traversal / unrestricted upload (`../pwn.txt`, any type, any size) | `/upload` | CWE-22/434 · A01/A04 | **High** | Manual |
-| 9 | Weak password hashing: unsalted MD5 | `/register`, `/login`, `init_db` | CWE-327/916 · A02 | **High** | Bandit |
-| 10 | Hard-coded Flask secret key (session forgery) | `app.secret_key` | CWE-798/259 · A02 | **High** | Bandit |
-| 11 | Default admin credentials (`admin/admin123`) | `init_db` | CWE-1392 · A07 | **High** | Manual |
-| 12 | Reflected XSS | `/search` | CWE-79 · A03 | **High** | Manual |
-| 13 | IDOR: any visitor can read any note by ID | `/note/<id>` | CWE-639 · A01 | **High** | Manual |
-| 14 | Password hashes exposed to admin endpoint | `/admin/users` | CWE-200 · A02 | Medium | Manual |
-| 15 | No CSRF protection on state-changing requests | `/note`, all POSTs | CWE-352 · A01 | Medium | Manual |
-| 16 | Open redirect via `?next=` | `/login` | CWE-601 · A01 | Medium | Manual |
-| 17 | Session fixation, weak cookie flags, user echoed in error message, no security headers | `/login`, config | CWE-384/1004/209 · A05/A07 | Medium | Manual |
+| 1 | B403 | Low / High | 502 | 3 | `import pickle` flagged |
+| 2 | B404 | Low / High | 78 | 5 | `import subprocess` flagged |
+| 3 | B105 | Low / Medium | 259 | 10 | Hard-coded password string (`secret_key`) |
+| 4 | B324 | **High** / High | 327 | 24 | Weak MD5 hash (default admin password) |
+| 5 | B324 | **High** / High | 327 | 31 | Weak MD5 hash (registration) |
+| 6 | B608 | Medium / Medium | 89 | 33 | SQL built by string formatting (register) |
+| 7 | B324 | **High** / High | 327 | 41 | Weak MD5 hash (login) |
+| 8 | B608 | Medium / Medium | 89 | 43 | SQL built by f-string (login) |
+| 9 | B602 | **High** / High | 78 | 86 | `subprocess` with `shell=True` |
+| 10 | B301 | Medium / High | 502 | 92 | `pickle.loads` on untrusted data |
+| 11 | B201 | **High** / Medium | 94 | 108 | Flask `debug=True` |
+| 12 | B104 | Medium / Medium | 605 | 108 | Binding to `0.0.0.0` |
+
+### A.2 The 6 vulnerabilities these alerts represent
+
+| ID | Vulnerability | Bandit alerts | Severity (our rating) | Proof of concept (Step 5) |
+|---|---|---|---|---|
+| A1 | **SQL injection** (login bypass, data tampering) | 6, 8 | Critical | `curl -i -X POST $B/login --data-urlencode "username=admin' --" --data-urlencode "password=x"` → `302 FOUND` (logged in as admin without a password) |
+| A2 | **OS command injection** | 2, 9 | Critical | `curl -G $B/ping --data-urlencode "host=127.0.0.1;id"` → output contains `uid=0(root)…` |
+| A3 | **Insecure deserialization → remote code execution** | 1, 10 | Critical | POST a pickled object whose `__reduce__` returns `eval(...)` to `/restore` → server executes it (response `RCE-42`) |
+| A4 | **Debug mode on + listening on all interfaces** (Werkzeug debugger gives code execution) | 11, 12 | Critical | Visible in startup log: `Debug mode: on`, `Running on all addresses (0.0.0.0)` |
+| A5 | **Weak password hashing** (unsalted MD5, crackable in seconds) | 4, 5, 7 | High | `admin` hash `0192023a7bbd73250516f069df18b500` equals `md5("admin123")` |
+| A6 | **Hard-coded secret key** (anyone with the source can forge session cookies) | 3 | High | `secret_key = "supersecret123"` at line 10 |
+
+**Reading the Bandit output:** alerts 1 and 2 are import-level warnings (Low); they point at risky modules, and the real danger is at the calls in alerts 9 and 10. Triage means grouping alerts like this, not counting them.
 
 ---
 
-## 3. Remediation (what changed in `secure_app.py`)
+## 4. Part B — Findings discovered manually (not reported by Bandit)
 
-| # | Fix |
+Bandit cannot see these because they are logic, access-control or data-flow problems, not "dangerous function" patterns.
+
+| ID | Vulnerability | Line(s) | CWE / OWASP | Severity | How it was found | Proof of concept |
+|---|---|---|---|---|---|---|
+| B1 | **Server-side template injection** (user input concatenated into a Jinja template) | 53 | CWE-1336 · A03 | Critical | Sink review: `render_template_string("…" + q + "…")` | `curl -G $B/search --data-urlencode "q={{7*7}}"` → `Results for 49` (template code executed; escalates to RCE) |
+| B2 | **Broken access control: admin decided by a client-controlled cookie** | 99 | CWE-285/639 · A01 | Critical | Access-control review of `/admin/users` | `curl -b "is_admin=1" $B/admin/users` → user list returned with no login |
+| B3 | **Path traversal on download** | 80 | CWE-22 · A01 | High | Input→file-path sink review | `curl "$B/download?name=../secret.txt"` → contents of a file outside `uploads/` |
+| B4 | **Path traversal + unrestricted upload** (filename trusted, no type or size limit) | 74 | CWE-22/434 · A01/A04 | High | Input→file-path sink review | `curl -F "file=@x.txt;filename=../pwn.txt" $B/upload` → file written outside `uploads/` |
+| B5 | **Reflected XSS** | 53 | CWE-79 · A03 | High | Output review | `curl -G $B/search --data-urlencode "q=<script>alert(1)</script>"` → script returned unescaped in HTML |
+| B6 | **IDOR**: any caller can read any note by ID, no login, no owner check | 56–59 | CWE-639 · A01 | High | Object-level authorization review | `curl $B/note/1` → another user's note |
+| B7 | **Default admin credentials** (`admin` / `admin123`) created at startup | 24 | CWE-1392 · A07 | High | Reading initialization code | Log in with `admin` / `admin123` |
+| B8 | **Password hashes exposed** by the admin endpoint | 100 | CWE-200 · A02 | Medium | Output review | Response of B2 contains the hash column |
+| B9 | **No CSRF protection** on state-changing requests | 64–67 | CWE-352 · A01 | Medium | State-change review | `curl -X POST $B/note -d "body=hello"` accepted with no token |
+| B10 | **Open redirect** via `?next=` | 46 | CWE-601 · A01 | Medium | Redirect sink review | `curl -i -X POST "$B/login?next=https://evil.example" …` → `Location: https://evil.example` |
+| B11 | **Session and hardening gaps**: no `session.clear()` at login (fixation), cookies without `Secure`/`SameSite`, username echoed in the error message (line 47), no security headers | 45–47, config | CWE-384/1004/209 · A05/A07 | Medium | Session and response review | Inspect `Set-Cookie` and response headers; error text reflects the username |
+
+---
+
+## 5. Remediation (implemented in `secure_app.py`)
+
+| Finding | Fix |
 |---|---|
-| 1 | **Parameterized queries** everywhere (`execute("... WHERE username=?", (u,))`). Never build SQL with f-strings or `%`. |
-| 2 | No shell. Input validated with `ipaddress.ip_address()` and passed as an argv list: `subprocess.run(["ping","-c","1",host])`. Endpoint restricted to admins. |
-| 3 | Replaced `pickle` with `json` (data-only format). Rule: never unpickle data you did not produce yourself. |
-| 4 | `debug=False`, bind to `127.0.0.1`; production runs behind gunicorn + HTTPS reverse proxy. |
-| 5 | Role comes from the **server-side signed session** and is enforced by a `@login_required(role="admin")` decorator. Never trust cookies or headers the client can set. |
-| 6, 12 | User input passed as a **template variable** (`render_template_string("...{{ q }}", q=q)`), so it is auto-escaped and never parsed as template code. Added a `Content-Security-Policy` header as defence in depth. |
-| 7, 8 | `send_from_directory` for downloads; uploads use `secure_filename`, an **extension allow-list**, a **random server-side filename**, and `MAX_CONTENT_LENGTH` (2 MB). |
-| 9 | `generate_password_hash` / `check_password_hash` (scrypt/PBKDF2 with per-password salt). Minimum password length enforced. |
-| 10 | Secret key loaded from environment variable (`APP_SECRET_KEY`); app refuses to start without it. Use a secrets manager in production. |
-| 11 | No default account; admin is created only if `APP_ADMIN_PASSWORD` is provided. |
-| 13 | Ownership check in the query: `WHERE id=? AND owner=?`; login required. |
-| 14 | Admin listing returns `id, username, role` only. |
-| 15 | Per-session **CSRF token** verified on every POST/PUT/PATCH/DELETE (`hmac.compare_digest`). In real projects use Flask-WTF/CSRFProtect. |
-| 16 | `next` accepted only if it is a local path (no scheme, no host, not `//`). |
-| 17 | `session.clear()` on login; cookies `HttpOnly`, `SameSite=Lax`, `Secure`; generic "Invalid credentials" message; headers `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`. |
+| A1 | Parameterized queries: `execute("… WHERE username=?", (u,))`. Never concatenate SQL. |
+| A2 | No shell. Validate with `ipaddress.ip_address()`, then `subprocess.run(["ping","-c","1",host])`. Endpoint admin-only. |
+| A3 | Replace `pickle` with `json` (data-only). Never unpickle data you did not create. |
+| A4 | `debug=False`, bind `127.0.0.1`; in production use gunicorn behind an HTTPS reverse proxy. |
+| A5 | `generate_password_hash` / `check_password_hash` (salted scrypt/PBKDF2); minimum password length. |
+| A6 | Secret from environment (`APP_SECRET_KEY`); app refuses to start without it; use a secrets manager in production. |
+| B1, B5 | Pass input as a template variable (`render_template_string("…{{ q }}", q=q)`) so it is auto-escaped and never parsed as code; add a Content-Security-Policy header. |
+| B2 | Role read from the server-side signed session and enforced by a `@login_required(role="admin")` decorator. |
+| B3 | `send_from_directory(UPLOAD_DIR, name)` rejects paths that escape the folder. |
+| B4 | `secure_filename`, extension allow-list, random server-chosen filename, `MAX_CONTENT_LENGTH` = 2 MB. |
+| B6 | Query includes the owner: `WHERE id=? AND owner=?`; login required. |
+| B7 | No default account; admin created only if `APP_ADMIN_PASSWORD` is set. |
+| B8 | Admin listing returns `id, username, role` only. |
+| B9 | Per-session CSRF token checked on every POST/PUT/PATCH/DELETE with `hmac.compare_digest` (in real projects use Flask-WTF). |
+| B10 | Accept `next` only if it is a local path (no scheme, no host, not `//`). |
+| B11 | `session.clear()` on login; cookies `HttpOnly`, `SameSite=Lax`, `Secure`; generic "Invalid credentials"; `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` headers. |
 
-### Remaining Bandit notes (accepted)
-Three Low findings (B404, B603, B607) remain for the `subprocess` import and the `ping` call. They are informational: the arguments are a fixed list plus a strictly validated IP address, so there is no injection path. Use an absolute path (`/bin/ping`) if you want to silence B607.
-
-### Not implemented (recommended for production)
-- Rate limiting / lockout on `/login` (Flask-Limiter) against brute force.
-- Server-side session store or short session lifetime; logout endpoint.
-- Content-type sniffing of uploads (e.g. `python-magic`) and malware scanning.
-- Audit logging of logins, admin actions and failures.
-- Dependency scanning (`pip-audit`), secret scanning (`gitleaks`), and a CI pipeline running Bandit on every commit.
+**Recommended next steps (not implemented):** login rate limiting (Flask-Limiter), logout and session expiry, upload content sniffing and malware scanning, audit logging, `pip-audit` and secret scanning (gitleaks), Bandit in CI on every commit.
 
 ---
 
-## 4. Verification results (`exploit_tests.py`)
+## 6. Verification
+
+### 6.1 Bandit after the fixes
+3 alerts remain, all Low and informational (B404 `import subprocess`, B603/B607 for the `ping` call). Arguments are a fixed list plus a strictly validated IP address, so there is no injection path. Use an absolute path (`/bin/ping`) to silence B607.
+
+### 6.2 Exploit replay (`python exploit_tests.py`)
 
 | Attack | Vulnerable app | Secure app |
 |---|---|---|
 | SQL injection (login bypass) | EXPLOITED | blocked |
-| SSTI (`{{7*7}}` evaluated) | EXPLOITED | blocked |
+| Template injection (`{{7*7}}`) | EXPLOITED | blocked |
 | Reflected XSS | EXPLOITED | blocked |
-| IDOR (read another user's note) | EXPLOITED | blocked |
+| IDOR | EXPLOITED | blocked |
 | Forged `is_admin` cookie | EXPLOITED | blocked |
 | Open redirect | EXPLOITED | blocked |
 | Command injection | EXPLOITED | blocked |
 | Pickle RCE | EXPLOITED | blocked |
 | Path traversal (download) | EXPLOITED | blocked |
 | Path traversal (upload) | EXPLOITED | blocked |
-| CSRF (POST without token) | EXPLOITED | blocked |
-| Weak password hash (MD5) | EXPLOITED | blocked |
+| CSRF | EXPLOITED | blocked |
+| Weak hash (MD5) | EXPLOITED | blocked |
 
-Run it yourself: `pip install flask bandit && python exploit_tests.py` (the secure app needs `APP_SECRET_KEY`; the test script sets it).
+Not covered by the automated replay, fixed and checked by reading the code: hard-coded secret (A6), default credentials (B7), hash exposure (B8), debug mode (A4), session/header hardening (B11).
+Note: the test container has no `ping` binary, so the secure `/ping` was verified to reject the injection at validation, not run with a valid IP.
 
 ---
 
-## 5. Secure coding checklist (reusable)
+## 7. Secure coding checklist
 
-1. **Never trust input** (forms, query strings, cookies, headers, files, JSON). Validate with allow-lists, then encode on output.
-2. **Parameterize** every database query; never concatenate.
-3. **Avoid dangerous sinks:** `eval`, `exec`, `pickle`, `os.system`, `shell=True`, string-built templates.
-4. **Authenticate and authorize on the server**, on every request, including object-level ownership checks.
-5. **Hash passwords** with scrypt/argon2/bcrypt; never MD5/SHA1; never store plaintext.
-6. **Keep secrets out of code** (env vars / vault); rotate them.
-7. **Defence in depth:** CSRF tokens, CSP and security headers, secure cookie flags, HTTPS only.
-8. **Fail safely:** generic error messages to users, details to logs; debug off in production.
-9. **Least privilege:** bind to localhost, restrict admin features, limit upload size and types.
-10. **Automate:** Bandit + pip-audit + secret scan in CI, plus periodic manual review. For Java/Android, use Android Lint, SpotBugs/FindSecBugs and MobSF; for HTML/JS, ESLint security plugins and CSP evaluation.
-
+1. Never trust input (forms, query, cookies, headers, files, JSON): validate with allow-lists, encode on output.
+2. Parameterize every database query.
+3. Avoid dangerous sinks: `eval`, `exec`, `pickle`, `os.system`, `shell=True`, string-built templates.
+4. Authenticate and authorize on the server, on every request, including per-object ownership.
+5. Hash passwords with scrypt/argon2/bcrypt; never MD5/SHA-1.
+6. Keep secrets out of source code.
+7. Defence in depth: CSRF tokens, CSP, secure cookie flags, HTTPS.
+8. Fail safely: generic user errors, detailed logs, debug off in production.
+9. Least privilege: bind to localhost, restrict admin features, limit upload size and type.
+10. Automate Bandit, `pip-audit` and secret scanning in CI, and still do manual review. For Android Java use Android Lint, SpotBugs/FindSecBugs and MobSF.
