@@ -110,4 +110,3 @@ Run it yourself: `pip install flask bandit && python exploit_tests.py` (the secu
 9. **Least privilege:** bind to localhost, restrict admin features, limit upload size and types.
 10. **Automate:** Bandit + pip-audit + secret scan in CI, plus periodic manual review. For Java/Android, use Android Lint, SpotBugs/FindSecBugs and MobSF; for HTML/JS, ESLint security plugins and CSP evaluation.
 
-> Choice of language: Python was used because you know it and Flask is widely used. The same classes of flaws (injection, broken access control, weak crypto) apply in Java (Spring) and JavaScript (Node/Express), only the fix syntax changes.
