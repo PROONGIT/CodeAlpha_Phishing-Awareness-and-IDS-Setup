@@ -29,7 +29,7 @@ pip install flask bandit
 Put these files in the folder: `vulnerable_app.py`, `secure_app.py`, `exploit_tests.py`.
 
 ### Step 2: Select the language and application
-Python + Flask was chosen because it is widely used for web back ends and you already know Python. The same flaw classes exist in Java (Spring, Android) and JavaScript (Node/Express).
+Python + Flask was chosen because it is widely used for web backends. The same flaw classes exist in Java (Spring, Android) and JavaScript (Node/Express).
 
 ### Step 3: Run the static analyzer on the vulnerable app
 ```bash
