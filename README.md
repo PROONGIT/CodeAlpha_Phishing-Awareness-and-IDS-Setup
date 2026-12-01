@@ -462,10 +462,15 @@ Read each alert: rule ID (e.g. B608), severity, confidence, CWE, line number. Re
 Static analysis has blind spots, so read the code route by route and ask these questions for each one:
 
 1. **Input:** where does user data enter (form, query string, cookie, file, body)?
+
 2. **Sink:** where does it end up (SQL, shell, template, file path, redirect, deserializer, HTML)?
+
 3. **Access control:** who is allowed to call this? Is it checked on the server, per object?
+
 4. **State change:** can a third-party site trigger it (CSRF)?
+
 5. **Secrets and crypto:** how are passwords, keys and sessions handled?
+
 6. **Output:** what does the response leak (hashes, user input, errors, headers)?
 
 Result: 11 additional issues → Part B below. Each was confirmed with a proof of concept (Step 5).
