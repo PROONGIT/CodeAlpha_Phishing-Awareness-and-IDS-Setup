@@ -344,6 +344,18 @@ The code file is **`/Task2/Spot the Phish.html`**.
 
 ---
 
+## 📷 Screenshots
+
+---
+
+![1_top.png](/Task2/1_top.png)
+
+---
+
+![2_phishgame.png](/Task2/2_phishgame.png)
+
+---
+
 # 🔒 Secure Coding Review — Flask Notes App
 
 ---
