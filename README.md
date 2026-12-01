@@ -436,11 +436,11 @@ Bandit's 12 alerts collapse into 6 real vulnerabilities, because several alerts 
 
 ---
 
-### 🐾 Step 2: Select the language and application
+### 🐾 Step 1: Select the language and application
 
 Python + Flask was chosen because it is widely used for web backends. The same flaw classes exist in Java (Spring, Android) and JavaScript (Node/Express).
 
-### 🐾 Step 1: Prepare the environment
+### 🐾 Step 2: Prepare the environment
 
 ```bash
 mkdir audit && cd audit
