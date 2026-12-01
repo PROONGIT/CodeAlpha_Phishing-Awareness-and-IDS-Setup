@@ -38,6 +38,18 @@ This internship program offers hands-on experience in cybersecurity principles a
 
 ---
 
+## ✳️ Tasks Navigation
+
+- [**Task 1**](#-python-script---basic-network-sniffer)
+
+- [**Task 2**](#-phishing-awareness-training---online-web-app)
+  
+- [**Task 3**](#-secure-coding-review--flask-notes-app)
+
+- [**Task 4**](#-network-intrusion-detection-system---suricata)
+
+---
+
 # 🐍 Python Script - Basic Network Sniffer
 
 ---
