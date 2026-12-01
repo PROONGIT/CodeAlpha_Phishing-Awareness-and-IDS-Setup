@@ -531,7 +531,12 @@ These are recommendations and best practices for secure coding.
 
 # 🔗 Tools & Resources
 
+- **Scapy:** [https://scapy.net/](https://scapy.net/)
+- **Python:** [https://docs.python.org/3/](https://docs.python.org/3/)
 - **Spot The Phish plain link:** [https://proongit.github.io/CodeAlpha_Phishing-Awareness-and-IDS-Setup/](https://proongit.github.io/CodeAlpha_Phishing-Awareness-and-IDS-Setup/)
+- **Phishing Detection Using Content-Based Image Classification**, Shekhar Khandelwal, Rik Das, 2022: [https://www.researchgate.net/publication/360234056_Phishing_Detection_Using_Content-Based_Image_Classification](https://www.researchgate.net/publication/360234056_Phishing_Detection_Using_Content-Based_Image_Classification)
+- **Bandit:** [https://pypi.org/project/bandit/](https://pypi.org/project/bandit/)
+- **OWASP Secure Coding Practices:** [https://owasp.org/projects/secure-coding-practices-quick-reference-guide](https://owasp.org/projects/secure-coding-practices-quick-reference-guide)
 - **Suricata download:** [https://suricata.io/download/](https://suricata.io/download/)
 
 ---
