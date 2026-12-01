@@ -457,6 +457,12 @@ cat bandit_before.txt
 ```
 Read each alert: rule ID (e.g. B608), severity, confidence, CWE, line number. Result: 12 alerts → Part A below.
 
+---
+
+![1_bandit_before.png](/Task3/screenshots/1_bandit_before.png)
+
+---
+
 ### 🐾 Step 4: Manual inspection
 
 Static analysis has blind spots, so read the code route by route and ask these questions for each one:
@@ -483,6 +489,40 @@ mkdir live && cd live && cp ../vulnerable_app.py . && python vulnerable_app.py &
 B=http://127.0.0.1:5000
 ```
 Then run the commands listed with each finding in Part A and Part B. Stop the server afterwards (`pkill -f vulnerable_app.py`).
+
+---
+
+![2_vulnerable_1.png](/Task3/screenshots/2_vulnerable_1.png)
+
+---
+
+![2_vulnerable_2.png](/Task3/screenshots/2_vulnerable_2.png)
+
+---
+
+![2_vulnerable_3.png](/Task3/screenshots/2_vulnerable_3.png)
+
+---
+
+![3_manual_1.png](/Task3/screenshots/3_manual_1.png)
+
+---
+
+![3_manual_2.png](/Task3/screenshots/3_manual_2.png)
+
+---
+
+![3_manual_3.png](/Task3/screenshots/3_manual_3.png)
+
+---
+
+![3_manual_4.png](/Task3/screenshots/3_manual_4.png)
+
+---
+
+![3_manual_5.png](/Task3/screenshots/3_manual_5.png)
+
+---
 
 ### 🐾 Step 6: Run the automated exploit comparison
 
