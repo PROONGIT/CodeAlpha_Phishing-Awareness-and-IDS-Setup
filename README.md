@@ -436,18 +436,21 @@ Bandit's 12 alerts collapse into 6 real vulnerabilities, because several alerts 
 
 ---
 
+### 🐾 Step 2: Select the language and application
+
+Python + Flask was chosen because it is widely used for web backends. The same flaw classes exist in Java (Spring, Android) and JavaScript (Node/Express).
+
 ### 🐾 Step 1: Prepare the environment
+
 ```bash
 mkdir audit && cd audit
 python3 -m venv venv && source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install flask bandit
 ```
-Put these files in the folder: `vulnerable_app.py`, `secure_app.py`, `exploit_tests.py`.
-
-### 🐾 Step 2: Select the language and application
-Python + Flask was chosen because it is widely used for web backends. The same flaw classes exist in Java (Spring, Android) and JavaScript (Node/Express).
+Put these files in the `audit` folder: `vulnerable_app.py`, `secure_app.py`, `exploit_tests.py`.
 
 ### 🐾 Step 3: Run the static analyzer on the vulnerable app
+
 ```bash
 bandit -r vulnerable_app.py -f txt -o bandit_before.txt
 cat bandit_before.txt
@@ -455,6 +458,7 @@ cat bandit_before.txt
 Read each alert: rule ID (e.g. B608), severity, confidence, CWE, line number. Result: 12 alerts → Part A below.
 
 ### 🐾 Step 4: Manual inspection
+
 Static analysis has blind spots, so read the code route by route and ask these questions for each one:
 
 1. **Input:** where does user data enter (form, query string, cookie, file, body)?
@@ -467,6 +471,7 @@ Static analysis has blind spots, so read the code route by route and ask these q
 Result: 11 additional issues → Part B below. Each was confirmed with a proof of concept (Step 5).
 
 ### 🐾 Step 5: Prove each finding by exploiting it (on your own machine only)
+
 Start the vulnerable app in its own folder (this creates `app.db` and `uploads/` there):
 ```bash
 mkdir live && cd live && cp ../vulnerable_app.py . && python vulnerable_app.py &
@@ -475,6 +480,7 @@ B=http://127.0.0.1:5000
 Then run the commands listed with each finding in Part A and Part B. Stop the server afterwards (`pkill -f vulnerable_app.py`).
 
 ### 🐾 Step 6: Run the automated exploit comparison
+
 ```bash
 python exploit_tests.py
 ```
@@ -487,9 +493,11 @@ Every run also writes a timestamped report pair to `./reports/` (change with `--
 Suggested workflow: the security team commits or attaches the report with the findings; developers fix, re-run, and attach the new report as proof; the file hashes show exactly which code version each report covers.
 
 ### 🐾 Step 7: Fix the code
+
 Apply the remediations in section 5 (already implemented in `secure_app.py`).
 
 ### 🐾 Step 8: Re-scan and re-test
+
 ```bash
 bandit -r secure_app.py -f txt -o bandit_after.txt
 python exploit_tests.py
@@ -503,6 +511,7 @@ python secure_app.py
 ```
 
 ### 🐾 Step 9: Document
+
 Record for each finding: description, location, CWE/OWASP category, severity, how it was found, proof of concept, fix, and verification result (this report).
 
 ---
