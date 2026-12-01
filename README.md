@@ -549,7 +549,7 @@ The 6 vulnerabilities these alerts represent.
 | ID | Vulnerability | Bandit alerts | Severity (our rating) | Proof of concept (Step 5) |
 |---|---|---|---|---|
 | A1 | **SQL injection** (login bypass, data tampering) | 6, 8 | Critical | `curl -i -X POST $B/login --data-urlencode "username=admin' --" --data-urlencode "password=x"` → `302 FOUND` (logged in as admin without a password) |
-| A2 | **OS command injection** | 2, 9 | Critical | `curl -G $B/ping --data-urlencode "host=127.0.0.1;id"` → output contains `uid=0(root)…` |
+| A2 | **OS command injection** | 2, 9 | Critical | `curl -G $B/ping --data-urlencode "host=127.0.0.1;id"` → output contains `uid=1000(kali)…` |
 | A3 | **Insecure deserialization → remote code execution** | 1, 10 | Critical | POST a pickled object whose `__reduce__` returns `eval(...)` to `/restore` → server executes it (response `RCE-42`) |
 | A4 | **Debug mode on + listening on all interfaces** (Werkzeug debugger gives code execution) | 11, 12 | Critical | Visible in startup log: `Debug mode: on`, `Running on all addresses (0.0.0.0)` |
 | A5 | **Weak password hashing** (unsalted MD5, crackable in seconds) | 4, 5, 7 | High | `admin` hash `0192023a7bbd73250516f069df18b500` equals `md5("admin123")` |
