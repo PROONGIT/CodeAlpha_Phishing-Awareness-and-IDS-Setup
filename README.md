@@ -130,8 +130,9 @@ The summary reports :
 To run **`network_sniffer.py`**, install scapy then run the script as below:
 
 ```bash
-pip install scapy
-sudo python3 network_sniffer.py 
+sudo apt update
+sudo apt install python3-scapy
+sudo python3 network_sniffer.py
 ```
 
 The other options are `-i` for the interface and `-e` to show MAC addresses. The filters use standard BPF syntax.
@@ -161,6 +162,22 @@ The other options are `-i` for the interface and `-e` to show MAC addresses. The
 - Run `curl http://example.com` with `-p` and you'll see the TCP handshake (SYN, SYN-ACK, ACK) followed by the plaintext HTTP request. HTTPS payloads will look like random bytes because they are encrypted.
 
 - Run `nslookup` and compare the DNS query with its response.
+
+---
+
+## 📷 Screenshots
+
+---
+
+![1_scapy_installation.png](/Task1/1_scapy_installation.png)
+
+---
+
+![2_summary_1.png](/Task1/2_summary_1.png)
+
+---
+
+![3_summary_2.png](/Task1/3_summary_2.png)
 
 ---
 
