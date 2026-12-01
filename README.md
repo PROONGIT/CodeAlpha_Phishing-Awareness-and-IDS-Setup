@@ -520,10 +520,6 @@ Then run the commands listed with each finding in Part A and Part B. Stop the se
 
 ---
 
-![3_manual_5.png](/Task3/screenshots/3_manual_5.png)
-
----
-
 ### 🐾 Step 6: Run the automated exploit comparison
 
 ```bash
