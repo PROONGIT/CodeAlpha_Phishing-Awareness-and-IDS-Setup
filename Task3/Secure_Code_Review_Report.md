@@ -29,7 +29,7 @@ pip install flask bandit
 Put these files in the folder: `vulnerable_app.py`, `secure_app.py`, `exploit_tests.py`.
 
 ### Step 2: Select the language and application
-Python + Flask was chosen because it is widely used for web backends. The same flaw classes exist in Java (Spring, Android) and JavaScript (Node/Express).
+Python + Flask was chosen because it is widely used for web back ends and you already know Python. The same flaw classes exist in Java (Spring, Android) and JavaScript (Node/Express).
 
 ### Step 3: Run the static analyzer on the vulnerable app
 ```bash
@@ -62,7 +62,13 @@ Then run the commands listed with each finding in Part A and Part B. Stop the se
 ```bash
 python exploit_tests.py
 ```
-It loads both apps, replays 12 attacks against each, and prints `EXPLOITED` / `blocked`.
+You do **not** need to start either app: the script loads each one itself and sends requests through Flask's test client. Each of the 16 attacks is written **once** and the identical function is run against `vulnerable_app.py` and then `secure_app.py`; only a small adapter handles per-app plumbing (own temp folder, login, CSRF token if the app issues one). The script prints `VULNERABLE` / `protected` per app and exits with code 1 if an attack fails to work on the vulnerable app (broken test) or still works on the secure app (failed fix).
+
+Every run also writes a timestamped report pair to `./reports/` (change with `--out DIR`, skip with `--no-report`):
+- `exploit_results_<UTC timestamp>.md`: for the security team and developers. It has the overall PASS/FAIL, the environment, the SHA-256 of the code tested, one row per attack (finding ID, CWE, severity, result on each app, status) and an **Action required** table with a fix hint for every failing item.
+- `exploit_results_<UTC timestamp>.json`: the same data for CI or dashboards.
+
+Suggested workflow: the security team commits or attaches the report with the findings; developers fix, re-run, and attach the new report as proof; the file hashes show exactly which code version each report covers.
 
 ### Step 7: Fix the code
 Apply the remediations in section 5 (already implemented in `secure_app.py`).
@@ -169,25 +175,34 @@ Bandit cannot see these because they are logic, access-control or data-flow prob
 ### 6.1 Bandit after the fixes
 3 alerts remain, all Low and informational (B404 `import subprocess`, B603/B607 for the `ping` call). Arguments are a fixed list plus a strictly validated IP address, so there is no injection path. Use an absolute path (`/bin/ping`) to silence B607.
 
-### 6.2 Exploit replay (`python exploit_tests.py`)
+### 6.2 Same attack suite on both apps (`python exploit_tests.py`)
 
-| Attack | Vulnerable app | Secure app |
-|---|---|---|
-| SQL injection (login bypass) | EXPLOITED | blocked |
-| Template injection (`{{7*7}}`) | EXPLOITED | blocked |
-| Reflected XSS | EXPLOITED | blocked |
-| IDOR | EXPLOITED | blocked |
-| Forged `is_admin` cookie | EXPLOITED | blocked |
-| Open redirect | EXPLOITED | blocked |
-| Command injection | EXPLOITED | blocked |
-| Pickle RCE | EXPLOITED | blocked |
-| Path traversal (download) | EXPLOITED | blocked |
-| Path traversal (upload) | EXPLOITED | blocked |
-| CSRF | EXPLOITED | blocked |
-| Weak hash (MD5) | EXPLOITED | blocked |
+| Attack (identical code on both apps) | Finding | vulnerable_app | secure_app |
+|---|---|---|---|
+| SQL injection (login bypass) | A1 | VULNERABLE | protected |
+| Template injection (`{{7*7}}`) | B1 | VULNERABLE | protected |
+| Reflected XSS | B5 | VULNERABLE | protected |
+| IDOR (read another user's note) | B6 | VULNERABLE | protected |
+| Forged `is_admin` cookie | B2 | VULNERABLE | protected |
+| Open redirect | B10 | VULNERABLE | protected |
+| Command injection | A2 | VULNERABLE | protected |
+| Pickle remote code execution | A3 | VULNERABLE | protected |
+| Path traversal (download) | B3 | VULNERABLE | protected |
+| Path traversal (upload) | B4 | VULNERABLE | protected |
+| CSRF (POST without token) | B9 | VULNERABLE | protected |
+| Weak password hash (MD5) | A5 | VULNERABLE | protected |
+| Default admin credentials | B7 | VULNERABLE | protected |
+| Password hash exposed by admin API | B8 | VULNERABLE | protected |
+| Guessable session secret key | A6 | VULNERABLE | protected |
+| No Content-Security-Policy header | B11 (part) | VULNERABLE | protected |
 
-Not covered by the automated replay, fixed and checked by reading the code: hard-coded secret (A6), default credentials (B7), hash exposure (B8), debug mode (A4), session/header hardening (B11).
-Note: the test container has no `ping` binary, so the secure `/ping` was verified to reject the injection at validation, not run with a valid IP.
+**How the test was validated**
+- Every attack is a single function; the same list is executed on both apps, so both face the same tests.
+- A "protected" result only counts if the same attack succeeded on the vulnerable app, which proves the test can detect the flaw. The script fails (exit code 1) otherwise.
+- Regression check: I deliberately re-broke three fixes in a copy of `secure_app.py` (CSRF check removed, ownership check removed, hard-coded secret restored). The suite reported `fix failed` for exactly those three attacks.
+
+**Not covered by the automated suite** (fixed and checked by reading the code): debug mode and bind address (A4), cookie flags and session fixation (B11, other parts), upload size limit (B4, other part).
+Note: the test container has no `ping` binary, so the secure `/ping` was verified to reject the injection at input validation, not run with a valid IP.
 
 ---
 
@@ -203,3 +218,39 @@ Note: the test container has no `ping` binary, so the secure `/ping` was verifie
 8. Fail safely: generic user errors, detailed logs, debug off in production.
 9. Least privilege: bind to localhost, restrict admin features, limit upload size and type.
 10. Automate Bandit, `pip-audit` and secret scanning in CI, and still do manual review. For Android Java use Android Lint, SpotBugs/FindSecBugs and MobSF.
+
+---
+
+## 8. Adapting `exploit_tests.py` to a different app
+
+The 16 attack functions are generic logic (send this payload, check for that signature). Everything specific to *this* pair of apps — filenames, URLs, form field names, cookie names, seed data — is collected in one place at the top of the file, in three dictionaries: `APPS`, `ROUTES`, `FIELDS`, and a `SEED` dictionary for the test data each attack depends on. The attack functions read from these dictionaries instead of containing literals, so retargeting the suite is editing that one block, not the functions.
+
+### What you can change without touching the attack functions
+
+| Dictionary | Controls | Example |
+|---|---|---|
+| `APPS` | which two files are loaded, and the admin password for each | `{"file": "my_app.py", "admin_password": "..."}` |
+| `ROUTES` | the URL of each endpoint the suite calls | `"login": "/auth/signin"` |
+| `FIELDS` | the form/query/cookie field names each endpoint expects | `"username": "email"` |
+| `SEED` | the test accounts and records the suite creates and looks for | `"admin_note_body": "ADMIN-SECRET"` |
+| `WEAK_SECRET_KEYS` | the guesses tried against the session-signing key | add your own default/sample keys |
+
+### What still has to match structurally
+Changing the dictionaries only works if the other app exposes the **same shape** of functionality under its own names:
+
+- a registration and a login endpoint that set a session and redirect on success;
+- a search/echo endpoint that reflects a query parameter into HTML;
+- a per-ID resource (like a note) with an owner, reachable at `ROUTES["note_item"]`;
+- an admin-only listing endpoint;
+- a host-ping-style endpoint that shells out, an upload and a download endpoint, and a JSON/pickle "restore" endpoint — only if your app has these; otherwise remove the corresponding entries from `ATTACKS` and delete or stub the matching function;
+- a CSRF-token endpoint (`ROUTES["csrf_token"]`) if the app uses one — the `Target.post()` helper already tolerates an app that doesn't (it skips the header when the endpoint returns anything other than 200);
+- a `get_db()` and `init_db()` function in the module, which `Target.setup()` calls directly — if your app wires up its database differently, adapt `Target.setup()`, not the attack functions.
+
+### Checklist for pointing it at a sibling app you own
+1. Copy `exploit_tests.py` next to the new app file(s).
+2. Update `APPS` with the new filename(s) and a valid admin password for that app.
+3. Update `ROUTES` and `FIELDS` to the new app's actual URLs and field names (read the route decorators and `request.form`/`request.args` calls).
+4. Update `SEED` to values that exist or will be created in the new app (e.g. if notes are numbered from a different starting ID).
+5. Remove any `ATTACKS` entry whose feature the new app doesn't have (e.g. no pickle endpoint means no `pickle_rce`), and delete the matching entry from `META`.
+6. Run it once against the new app by itself in both dictionary slots (`"vulnerable"` and `"secure"` pointing at the same file) — every row should show `protected`/`protected`. That confirms the config lines up with the app's real routes before you compare it to a fixed version.
+7. Keep this suite as a **regression check between two versions of one app you control** — it is not a general-purpose scanner and should not be pointed at an application whose routes you have not read, or at anything you do not have permission to test.
