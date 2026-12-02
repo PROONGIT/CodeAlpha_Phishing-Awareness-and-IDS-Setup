@@ -1062,6 +1062,7 @@ justfile                     shortcuts (just install / respond / dashboard / dem
 ```
 
 ## 1. Quick demo (no Suricata needed)
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
@@ -1070,6 +1071,40 @@ python3 src/simulate_eve.py --out eve_demo.json --count 500
 python3 src/responder.py --eve eve_demo.json --from-start --exit-at-eof   # dry-run
 streamlit run src/dashboard.py -- --eve eve_demo.json --blocks blocks.jsonl
 ```
+
+---
+
+![1_quick_1.png](/Task4/screenshots/1_quick_1.png)
+
+---
+
+![1_quick_2.png](/Task4/screenshots/1_quick_2.png)
+
+---
+
+![1_quick_3.png](/Task4/screenshots/1_quick_3.png)
+
+---
+
+![1_quick_4.png](/Task4/screenshots/1_quick_4.png)
+
+---
+
+![1_quick_5.png](/Task4/screenshots/1_quick_5.png)
+
+---
+
+![1_quick_6.png](/Task4/screenshots/1_quick_6.png)
+
+---
+
+![1_quick_7.png](/Task4/screenshots/1_quick_7.png)
+
+---
+
+![1_quick_8.png](/Task4/screenshots/1_quick_8.png)
+
+---
 
 ## 2. Real deployment (Kali / Debian / Ubuntu, in a lab VM)
 
@@ -1087,6 +1122,17 @@ sudo ./scripts/install_suricata.sh eth0 "192.168.1.0/24"    # with your own inte
 sudo suricata -T -c /etc/suricata/suricata.yaml -v     # config + rules OK?
 sudo tail -f /var/log/suricata/fast.log
 ```
+
+---
+
+![2_real_1.png](/Task4/screenshots/2_real_1.png)
+
+---
+
+![2_real_2.png](/Task4/screenshots/2_real_2.png)
+
+---
+
 VirtualBox: use "Bridged" or "Internal network" with promiscuous mode "Allow All"
 on the monitoring VM so it sees the traffic of the others.
 
@@ -1104,6 +1150,16 @@ sudo tail -f /var/log/suricata/fast.log
 In case Suricata was already installed, edit **`/etc/suricata/suricata.yaml`**. Change **`HOME_NET`** line to your `<IP/32>`. And run **`sudo systemctl restart suricata`**.
 
 * use whitelist_lab.txt : the LAN (X.X.X.0/24) is removed and the local IP (X.X.X.X/32) is added as well as the gateway.
+
+---
+
+![3_home_net.png](/Task4/screenshots/3_home_net.png)
+
+---
+
+![3_systemctl.png](/Task4/screenshots/3_systemctl.png)
+
+---
 
 ## 3. Test the detection 
 
@@ -1131,6 +1187,64 @@ From a second VM (attacker):
 .\attack_tests.ps1 <ip_of_victim_or_monitored_host>   # Windows (powershell in admin mode)
 ```
 Each step prints the SID expected in `fast.log`.
+
+---
+
+![4_nids_1.png](/Task4/screenshots/4_nids_1.png)
+
+---
+
+![4_nids_2.png](/Task4/screenshots/4_nids_2.png)
+
+---
+
+![4_nids_3.png](/Task4/screenshots/4_nids_3.png)
+
+---
+
+![4_nids_4.png](/Task4/screenshots/4_nids_4.png)
+
+---
+
+![4_nids_5.png](/Task4/screenshots/4_nids_5.png)
+
+---
+
+![4_nids_6.png](/Task4/screenshots/4_nids_6.png)
+
+---
+
+![4_nids_7.png](/Task4/screenshots/4_nids_7.png)
+
+---
+
+![4_nids_8.png](/Task4/screenshots/4_nids_8.png)
+
+---
+
+![4_nids_9.png](/Task4/screenshots/4_nids_9.png)
+
+---
+
+![4_nids_10.png](/Task4/screenshots/4_nids_10.png)
+
+---
+
+![4_nids_11.png](/Task4/screenshots/4_nids_11.png)
+
+---
+
+![4_nids_12.png](/Task4/screenshots/4_nids_12.png)
+
+---
+
+![4_nids_13.png](/Task4/screenshots/4_nids_13.png)
+
+---
+
+![4_nids_14.png](/Task4/screenshots/4_nids_14.png)
+
+---
 
 ## 4. Response
 ```bash
