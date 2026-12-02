@@ -838,50 +838,9 @@ curl -s -X POST $B/login --data-urlencode "username=bob" --data-urlencode "passw
 
 ---
 
-### 🐾 Step 6: Running the automated exploit comparison
+### 🐾 Step 6: Fixing the code
 
-```bash
-python exploit_tests.py
-```
-You do **not** need to start either app: the script loads each one itself and sends requests through Flask's test client. Each of the 16 attacks is written **once** and the identical function is run against `vulnerable_app.py` and then `secure_app.py`; only a small adapter handles per-app plumbing (own temp folder, login, CSRF token if the app issues one). The script prints `VULNERABLE` / `protected` per app and exits with code 1 if an attack fails to work on the vulnerable app (broken test) or still works on the secure app (failed fix).
-
-Every run also writes a timestamped report pair to `./reports/` (change with `--out DIR`, skip with `--no-report`):
-- `exploit_results_<UTC timestamp>.md`: for the security team and developers. It has the overall PASS/FAIL, the environment, the SHA-256 of the code tested, one row per attack (finding ID, CWE, severity, result on each app, status) and an **Action required** table with a fix hint for every failing item.
-- `exploit_results_<UTC timestamp>.json`: the same data for CI or dashboards.
-
-Suggested workflow: the security team commits or attaches the report with the findings; developers fix, re-run, and attach the new report as proof; the file hashes show exactly which code version each report covers.
-
----
-
-### 🐾 Step 7: Fixing the code
-
-Apply the remediations in section 5 (already implemented in `secure_app.py`).
-
----
-
-### 🐾 Step 8: Re-scanning and re-testing
-
-```bash
-bandit -r secure_app.py -f txt -o bandit_after.txt
-python exploit_tests.py
-```
-To run the secure app itself:
-```bash
-export APP_SECRET_KEY=$(python -c "import secrets;print(secrets.token_hex(32))")
-export APP_ADMIN_PASSWORD='ChangeMe-Long-Passphrase1'
-export APP_HTTPS=0          # only for local HTTP testing; leave unset behind HTTPS
-python secure_app.py
-```
-
----
-
-### 🐾 Step 9: Documentation
-
-Record for each finding: description, location, CWE/OWASP category, severity, how it was found, proof of concept, fix, and verification result (included in steps 3 and 4 of this report).
-
----
-
-## ✨ Remediation (implemented in `secure_app.py`)
+Remediations are implemented in `secure_app.py`.
 
 | Finding | Fix |
 |---|---|
@@ -906,13 +865,27 @@ Record for each finding: description, location, CWE/OWASP category, severity, ho
 
 ---
 
-## 📍 Verification
+### 🐾 Step 7: Re-scanning and re-testing
 
-### Bandit after the fixes
+```bash
+cd ../.   # To leave "/audit/live" folder and return into "/audit"
+bandit -r secure_app.py -f txt -o bandit_after.txt
+python exploit_tests.py
+```
+
+**No** need to start either app: the script loads each one itself and sends requests through Flask's test client. Each of the 16 attacks is written **once** and the identical function is run against `vulnerable_app.py` and then `secure_app.py`; only a small adapter handles per-app plumbing (own temp folder, login, CSRF token if the app issues one). The script prints `VULNERABLE` / `protected` per app and exits with code 1 if an attack fails to work on the vulnerable app (broken test) or still works on the secure app (failed fix).
+
+Every run also writes a timestamped report pair to `./reports/` (change with `--out DIR`, skip with `--no-report`):
+- `exploit_results_<UTC timestamp>.md`: for the security team and developers. It has the overall PASS/FAIL, the environment, the SHA-256 of the code tested, one row per attack (finding ID, CWE, severity, result on each app, status) and an **Action required** table with a fix hint for every failing item.
+- `exploit_results_<UTC timestamp>.json`: the same data for CI or dashboards.
+
+The related output files are availables in **`/Tack3/output_files`**.
+
+#### Bandit after the fixes
 
 3 alerts remain, all Low and informational (B404 `import subprocess`, B603/B607 for the `ping` call). Arguments are a fixed list plus a strictly validated IP address, so there is no injection path. Use an absolute path (`/bin/ping`) to silence B607.
 
-### Same attack suite on both apps (`python exploit_tests.py`)
+#### Same attack suite on both apps (`python exploit_tests.py`)
 
 | Attack (identical code on both apps) | Finding | vulnerable_app | secure_app |
 |---|---|---|---|
@@ -933,6 +906,12 @@ Record for each finding: description, location, CWE/OWASP category, severity, ho
 | Guessable session secret key | A6 | VULNERABLE | protected |
 | No Content-Security-Policy header | B11 (part) | VULNERABLE | protected |
 
+---
+
+![5_auto_1.png](/Task3/screenshots/5_auto_1.png)
+
+---
+
 **How the test was validated**
 
 - Every attack is a single function; the same list is executed on both apps, so both face the same tests.
@@ -943,6 +922,23 @@ Record for each finding: description, location, CWE/OWASP category, severity, ho
 
 **Not covered by the automated suite** (fixed and checked by reading the code): debug mode and bind address (A4), cookie flags and session fixation (B11, other parts), upload size limit (B4, other part).
 Note: the test container has no `ping` binary, so the secure `/ping` was verified to reject the injection at input validation, not run with a valid IP.
+
+Suggested workflow: the security team commits or attaches the report with the findings; developers fix, re-run, and attach the new report as proof; the file hashes show exactly which code version each report covers.
+
+**To run the secure app itself:**
+
+```bash
+export APP_SECRET_KEY=$(python -c "import secrets;print(secrets.token_hex(32))")
+export APP_ADMIN_PASSWORD='ChangeMe-Long-Passphrase1'
+export APP_HTTPS=0          # only for local HTTP testing; leave unset behind HTTPS
+python secure_app.py
+```
+
+---
+
+### 🐾 Step 8: Documentation
+
+Record for each finding: description, location, CWE/OWASP category, severity, how it was found, proof of concept, fix, and verification result (included in steps 3 and 4 of this report).
 
 ---
 
