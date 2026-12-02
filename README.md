@@ -1072,6 +1072,15 @@ streamlit run src/dashboard.py -- --eve eve_demo.json --blocks blocks.jsonl
 ```
 
 ## 2. Real deployment (Kali / Debian / Ubuntu, in a lab VM)
+
+After stopping the demo with `Ctrl + C`, we delete the files created by the demo using :
+
+````bash
+rm -f blocks.jsonl eve_demo.json
+````
+
+For the real deployment run these commands :
+
 ```bash
 ip -br a                                   # find your interface (eth0, enp0s3...)
 sudo ./scripts/install_suricata.sh eth0 "192.168.1.0/24"    # with your own interface and subnet
