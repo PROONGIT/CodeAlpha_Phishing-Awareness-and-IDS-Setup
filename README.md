@@ -1063,6 +1063,8 @@ justfile                     shortcuts (just install / respond / dashboard / dem
 
 ## 1. Quick demo (no Suricata needed)
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 python3 src/simulate_eve.py --out eve_demo.json --count 500
 python3 src/responder.py --eve eve_demo.json --from-start --exit-at-eof   # dry-run
