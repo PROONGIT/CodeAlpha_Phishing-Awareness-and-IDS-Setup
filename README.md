@@ -572,12 +572,6 @@ curl -s http://127.0.0.1:5000/search?q=test
 
 If cat server.log shows `Running on http://127.0.0.1:5000` with no error, and curl returns `<h1>Results for test</h1>`, the server is running well and you are good to go !
 
----
-
-![3_troubleshooting_2.png](/Task3/screenshots/3_troubleshooting_2.png)
-
----
-
 Then run the commands listed with each finding in Part A and Part B. Stop the server afterwards (`pkill -f vulnerable_app.py`).
 
 ---
