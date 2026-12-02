@@ -1,0 +1,25 @@
+eve := "/var/log/suricata/eve.json"
+
+# install Suricata + rules:  just install eth0 192.168.1.0/24
+install iface net:
+    sudo ./scripts/install_suricata.sh {{iface}} {{net}}
+
+# test the rule syntax
+check:
+    sudo suricata -T -c /etc/suricata/suricata.yaml -v
+
+# responder in dry-run (safe)
+respond:
+    python3 src/responder.py --eve {{eve}}
+
+# responder with real blocking
+respond-enforce:
+    sudo python3 src/responder.py --eve {{eve}} --enforce --whitelist-file config/whitelist.txt
+
+dashboard:
+    streamlit run src/dashboard.py -- --eve {{eve}} --blocks blocks.jsonl
+
+# fake data to try the pipeline without Suricata
+demo:
+    python3 src/simulate_eve.py --out eve_demo.json --count 500
+    streamlit run src/dashboard.py -- --eve eve_demo.json

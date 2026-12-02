@@ -1,0 +1,48 @@
+# ============================================================
+# local.rules : custom detection rules (Suricata 6/7 syntax)
+# SID range 9000000+ is reserved for local rules.
+# HOME_NET / EXTERNAL_NET are defined in suricata.yaml
+# ============================================================
+
+# --- Reconnaissance ------------------------------------------------------
+alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:"LOCAL Recon ICMP ping sweep"; itype:8; threshold:type threshold, track by_src, count 10, seconds 5; classtype:network-scan; sid:9000001; rev:1;)
+
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"LOCAL Recon TCP SYN port scan"; flags:S,12; threshold:type threshold, track by_src, count 25, seconds 10; classtype:attempted-recon; sid:9000002; rev:1;)
+
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"LOCAL Recon TCP NULL scan"; flags:0; threshold:type threshold, track by_src, count 5, seconds 10; classtype:attempted-recon; sid:9000003; rev:1;)
+
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"LOCAL Recon TCP XMAS scan"; flags:FPU,12; threshold:type threshold, track by_src, count 5, seconds 10; classtype:attempted-recon; sid:9000004; rev:1;)
+
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"LOCAL Recon Nmap scripting engine user-agent"; flow:established,to_server; http.user_agent; content:"Nmap Scripting Engine"; nocase; classtype:web-application-attack; sid:9000005; rev:1;)
+
+# --- Brute force ---------------------------------------------------------
+alert tcp $EXTERNAL_NET any -> $HOME_NET 22 (msg:"LOCAL Brute force SSH connection flood"; flow:to_server; flags:S; threshold:type threshold, track by_src, count 8, seconds 30; classtype:attempted-admin; sid:9000010; rev:1;)
+
+alert tcp $EXTERNAL_NET any -> $HOME_NET 21 (msg:"LOCAL Brute force FTP login attempts"; flow:established,to_server; content:"PASS "; nocase; threshold:type threshold, track by_src, count 5, seconds 30; classtype:attempted-admin; sid:9000011; rev:1;)
+
+alert tcp $EXTERNAL_NET any -> $HOME_NET 3389 (msg:"LOCAL Brute force RDP connection flood"; flow:to_server; flags:S; threshold:type threshold, track by_src, count 8, seconds 30; classtype:attempted-admin; sid:9000012; rev:1;)
+
+alert tcp $EXTERNAL_NET any -> $HOME_NET 23 (msg:"LOCAL Telnet connection attempt"; flow:to_server; flags:S; classtype:attempted-admin; sid:9000013; rev:1;)
+
+# --- Web attacks ---------------------------------------------------------
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"LOCAL Web SQL injection UNION SELECT"; flow:established,to_server; http.uri; content:"union"; nocase; content:"select"; nocase; distance:0; classtype:web-application-attack; sid:9000020; rev:1;)
+
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"LOCAL Web SQL injection boolean tautology"; flow:established,to_server; http.uri; pcre:"/(\%27|')\s*(or|and)\s+(\%27|')?\d+(\%27|')?\s*=\s*(\%27|')?\d+/i"; classtype:web-application-attack; sid:9000021; rev:1;)
+
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"LOCAL Web XSS script tag"; flow:established,to_server; http.uri; content:"<script"; nocase; classtype:web-application-attack; sid:9000022; rev:1;)
+
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"LOCAL Web directory traversal"; flow:established,to_server; http.uri; content:"../"; classtype:web-application-attack; sid:9000023; rev:1;)
+
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"LOCAL Web scanner user-agent (sqlmap/nikto)"; flow:established,to_server; http.user_agent; pcre:"/(sqlmap|nikto|acunetix|masscan)/i"; classtype:web-application-attack; sid:9000024; rev:1;)
+
+# --- Denial of service ---------------------------------------------------
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"LOCAL DoS SYN flood"; flags:S,12; threshold:type threshold, track by_dst, count 300, seconds 5; classtype:attempted-dos; sid:9000030; rev:1;)
+
+alert udp $EXTERNAL_NET any -> $HOME_NET any (msg:"LOCAL DoS UDP flood"; threshold:type threshold, track by_dst, count 500, seconds 5; classtype:attempted-dos; sid:9000031; rev:1;)
+
+# --- Suspicious outbound / possible compromise ---------------------------
+alert dns $HOME_NET any -> any any (msg:"LOCAL Suspicious DNS query to .onion/.top/.xyz TLD"; dns.query; pcre:"/\.(onion|top|xyz)$/i"; classtype:bad-unknown; sid:9000040; rev:1;)
+
+alert tcp $HOME_NET any -> $EXTERNAL_NET [4444,5555,6667,31337] (msg:"LOCAL Outbound connection to common backdoor/IRC port"; flow:to_server; flags:S; classtype:trojan-activity; sid:9000041; rev:1;)
+
+alert dns $HOME_NET any -> any any (msg:"LOCAL Possible DNS tunneling (very long query)"; dns.query; content:"."; isdataat:60,relative; classtype:bad-unknown; sid:9000042; rev:1;)
