@@ -1022,19 +1022,14 @@ Changing the dictionaries only works if the other app exposes the **same shape**
 
 ## 💎 My built solution
 
+I built a Network Intrusion Detection System (IDS) using Suricata and Python.
 
-# Network Intrusion Detection System (Suricata + Python)
+I chose Suricata over Snort because it multi-threads and writes alerts to a structured eve.json file, which the responder and dashboard both read.
 
-Network-based IDS with custom rules, continuous monitoring, automatic response
-(temporary IP blocking) and a live dashboard.
+It is a network-based IDS with custom rules, continuous monitoring, automatic response (temporary IP blocking) and a live dashboard.
 
-```
- Network traffic ─► Suricata (rules/local.rules + ET Open)
-                        │ writes alerts
-                        ▼
-              /var/log/suricata/eve.json ──┬─► src/responder.py ─► nftables (block, TTL) ─► blocks.jsonl
-                                           └─► src/dashboard.py (Streamlit) ◄─ blocks.jsonl
-```
+### Specifications
+
 
 | Objective | Where |
 |---|---|
@@ -1044,16 +1039,26 @@ Network-based IDS with custom rules, continuous monitoring, automatic response
 | 4. Response | `src/responder.py` (dry-run by default, whitelist, TTL, action log) |
 | 5. Dashboard | `src/dashboard.py` |
 
-## Layout
+
 ```
-rules/local.rules          custom detection rules
-config/whitelist.txt       IPs that must never be blocked
+ Network traffic ─► Suricata (rules/local.rules + ET Open)
+                        │ writes alerts
+                        ▼
+              /var/log/suricata/eve.json ──┬─► src/responder.py ─► nftables (block, TTL) ─► blocks.jsonl
+                                           └─► src/dashboard.py (Streamlit) ◄─ blocks.jsonl
+```
+
+### Layout
+
+```
+rules/local.rules            custom detection rules
+config/whitelist.txt         IPs that must never be blocked
 scripts/install_suricata.sh  install + deploy rules + validate
-scripts/attack_tests.sh    lab traffic to trigger the rules
-src/responder.py           alert -> firewall block
-src/dashboard.py           Streamlit dashboard
-src/simulate_eve.py        fake alerts, to test without Suricata
-justfile                   shortcuts (just install / respond / dashboard / demo)
+scripts/attack_tests.sh      lab traffic to trigger the rules
+src/responder.py             alert -> firewall block
+src/dashboard.py             Streamlit dashboard
+src/simulate_eve.py          fake alerts, to test without Suricata
+justfile                     shortcuts (just install / respond / dashboard / demo)
 ```
 
 ## 1. Quick demo (no Suricata needed)
