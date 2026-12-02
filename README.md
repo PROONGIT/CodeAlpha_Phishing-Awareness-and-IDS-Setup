@@ -1115,14 +1115,14 @@ Before the attack, start these once, in separate terminals on the IDS machine (K
 
 👉 Run a web server in a terminal using : **`python3 -m http.server 8000`**.
 
-👉 Suricata: the install script already started it as a service. Check with sudo systemctl status suricata.
+👉 Suricata: the install script already started it as a service. Check with **`sudo systemctl status suricata`**.
 
-👉 sudo tail -f /var/log/suricata/fast.log	    # voir les alertes
+👉 **with the .venv active**, **`sudo tail -f /var/log/suricata/fast.log`**	    # voir les alertes
 
-👉 Responder: sudo /usr/bin/python3 src/responder.py --eve /var/log/suricata/eve.json --enforce --whitelist-file config/whitelist.txt # or whitelist_lab.txt or you can do a dry-run (see responder section for command details)
+👉 Responder: **`sudo /usr/bin/python3 src/responder.py --eve /var/log/suricata/eve.json --enforce --whitelist-file config/whitelist.txt`** # or whitelist_lab.txt or you can do a dry-run (see responder section for command details)
 Leave it running.
 
-👉 Dashboard (optional): with the venv active, streamlit run src/dashboard.py -- --eve /var/log/suricata/eve.json --blocks blocks.jsonl.
+👉 Dashboard (optional): **with the .venv active**, **`streamlit run src/dashboard.py -- --eve /var/log/suricata/eve.json --blocks blocks.jsonl`**.
 
 From a second VM (attacker):
 
@@ -1160,7 +1160,9 @@ and the responder actions. (The user running Streamlit must be able to read `eve
 - Alerts via email / Telegram / Slack webhook from the responder.
 - Send `eve.json` to Elasticsearch + Kibana or Grafana Loki.
 - Feed the alerts to your ML models (Random Forest / LSTM) for a hybrid signature + anomaly detection.
-
+- IDS and IPS together:
+  *  IDS plus responder (current project) for reactive detection. The first attack packets get through, and the firewall block comes a moment after the alert.
+  *  IPS (inline): Suricata drops the packet itself, so the attack doesn't happen. For one Kali host, this would mean sending incoming traffic to Suricata through NFQUEUE and changing chosen rules from alert to drop.
 
 ---
 
