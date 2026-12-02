@@ -562,6 +562,11 @@ setsid python vulnerable_app.py > server.log 2>&1 < /dev/null &
 disown
 sleep 1
 cat server.log
+```
+
+and :
+
+```bash
 curl -s http://127.0.0.1:5000/search?q=test
 ```
 
@@ -733,14 +738,14 @@ Bandit could not see these vulnerabilities because they are logic, access-contro
 | B10 | **Open redirect** via `?next=` | 46 | CWE-601 · A01 | Medium | Redirect sink review | `curl -i -X POST "$B/login?next=https://evil.example" …` → `Location: https://evil.example` |
 | B11 | **Session and hardening gaps**: no `session.clear()` at login (fixation), cookies without `Secure`/`SameSite`, username echoed in the error message (line 47), no security headers | 45–47, config | CWE-384/1004/209 · A05/A07 | Medium | Session and response review | Inspect `Set-Cookie` and response headers; error text reflects the username |
 
-Pour effectuer la preuve de B4 :
+To prove B4 :
 
 ````bash
 echo "x" > x.txt
 curl -F "file=@x.txt;filename=../pwn.txt" $B/upload
 ````
 
-Puis on vérifie 
+Then we check 
 
 ````bash
 ls uploads/pwn.txt      # should return : "No such file or directory"
@@ -749,7 +754,7 @@ ls pwn.txt               # should list pwn.txt
 
 ---
 
-Pour B6 :
+For B6 :
 
 ````bash
 B=http://127.0.0.1:5000
