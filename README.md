@@ -1287,6 +1287,18 @@ and the responder actions. (The user running Streamlit must be able to read `eve
 
 ---
 
+## 🎥 Projects Video
+
+---
+
+https://github.com/user-attachments/assets/c90dc3cf-b7fd-4bcd-828e-9b1f34827848
+
+---
+
+https://github.com/user-attachments/assets/5449a27f-6b12-4a61-a051-7c04b15fa872
+
+---
+
 # 🔗 Tools & Resources
 
 - **Scapy:** [https://scapy.net/](https://scapy.net/)
