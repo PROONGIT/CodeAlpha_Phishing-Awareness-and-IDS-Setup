@@ -408,6 +408,24 @@ A reproducible step-by-step procedure, the findings split by discovery method, t
 
 **Language / app audited:** Python 3 + Flask (small web app: register, login, search, notes, file upload/download, an admin page, a ping tool and a "restore" endpoint.
 
+Open `http://127.0.0.1:5000/`in a browser after launching the flask app. You will get a 404 page. 
+
+These are the defined routes :
+
+- `/register`, `/login` (POST)
+- `/search` (GET, with `?q=...`)
+- `/note`, `/note/<id>`
+- `/upload`, `/download`
+- `/ping`
+- `/restore`
+- `/admin/users`
+
+For example :
+
+```
+http://127.0.0.1:5000/search?q=test
+```
+
 **Methods:** 
 
 (1) Static analysis with Bandit 1.9
