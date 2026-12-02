@@ -647,7 +647,7 @@ curl -s -X POST $B/login --data-urlencode "username=bob" --data-urlencode "passw
 
 ---
 
-### 🐾 Step 5: Prove each finding by exploiting it (on your own machine only)
+### 🐾 Step 5: Proving each finding by exploiting it
 
 Start the vulnerable app in its own folder (this creates `app.db` and `uploads/` there):
 
@@ -763,6 +763,74 @@ Stop the server afterwards (`pkill -f vulnerable_app.py`).
 ---
 
 ![4_manual_1.png](/Task3/screenshots/4_manual_1.png)
+
+---
+
+![4_manual_2.png](/Task3/screenshots/4_manual_2.png)
+
+---
+
+![4_manual_3.png](/Task3/screenshots/4_manual_3.png)
+
+---
+
+![4_manual_4.png](/Task3/screenshots/4_manual_4.png)
+
+---
+
+![4_manual_5.png](/Task3/screenshots/4_manual_5.png)
+
+---
+
+![4_manual_6.png](/Task3/screenshots/4_manual_6.png)
+
+---
+
+![4_manual_7.png](/Task3/screenshots/4_manual_7.png)
+
+---
+
+![4_manual_8.png](/Task3/screenshots/4_manual_8.png)
+
+---
+
+![4_manual_9.png](/Task3/screenshots/4_manual_9.png)
+
+---
+
+![4_manual_10.png](/Task3/screenshots/4_manual_10.png)
+
+---
+
+![4_manual_11.png](/Task3/screenshots/4_manual_11.png)
+
+---
+
+![4_manual_12.png](/Task3/screenshots/4_manual_12.png)
+
+---
+
+![4_manual_13.png](/Task3/screenshots/4_manual_13.png)
+
+---
+
+![4_manual_14.png](/Task3/screenshots/4_manual_14.png)
+
+---
+
+![4_manual_15.png](/Task3/screenshots/4_manual_15.png)
+
+---
+
+![4_manual_16.png](/Task3/screenshots/4_manual_16.png)
+
+---
+
+![4_manual_17.png](/Task3/screenshots/4_manual_17.png)
+
+---
+
+![4_manual_18.png](/Task3/screenshots/4_manual_18.png)
 
 ---
 
