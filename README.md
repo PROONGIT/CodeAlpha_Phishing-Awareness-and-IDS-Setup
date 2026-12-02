@@ -510,7 +510,15 @@ B=http://127.0.0.1:5000
 
 #### Troubleshooting
 
-Launching the app, you may get a suspended process. Run the following commands to get things right :
+Launching the app, you may get a suspended process.
+
+---
+
+![3_troubleshooting_1.png](/Task3/screenshots/3_troubleshooting_1.png)
+
+---
+
+Run the following commands to get things right :
 
 ```bash
 cat server.log
@@ -558,10 +566,6 @@ curl -s http://127.0.0.1:5000/search?q=test
 ```
 
 If cat server.log shows `Running on http://127.0.0.1:5000` with no error, and curl returns `<h1>Results for test</h1>`, the server is running well and you are good to go !
-
----
-
-![3_troubleshooting_1.png](/Task3/screenshots/3_troubleshooting_1.png)
 
 ---
 
