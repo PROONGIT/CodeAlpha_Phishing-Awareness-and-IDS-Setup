@@ -9,7 +9,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Skill-Cybersecurity-404040?style=flat-square&labelColor=C00000" />
   <img src="https://img.shields.io/badge/Ver-Virtualbox%20v7.2-0070C0?style=flat-square&labelColor=000000" />
-  <img src="https://img.shields.io/badge/Lab%20Setup-Network%20Intrusion%20Detection%20System-238F89?style=flat-square&labelColor=000000" />
+  <img src="https://img.shields.io/badge/IDS%20Setup-Network%20Intrusion%20Detection%20System-238F89?style=flat-square&labelColor=000000" />
   <img src="https://img.shields.io/badge/Python%20v3.14-0070C0?style=flat-square&labelColor=000000&logo=Python&logoColor=#3776AB" />
   <img src="https://img.shields.io/badge/Suricata%20v8.0.8-C00000?style=flat-square&labelColor=000000&logo=Socket&logoColor=white" />
   <img src="https://img.shields.io/badge/Kali%20Linux-v2026.3-E87500?style=flat-square&labelColor=000000&logo=kalilinux&logoColor=white" />
@@ -17,6 +17,7 @@
   <img src="https://img.shields.io/badge/Web%20Dev-Phishing%20Awareness%20Training%20Online%20App-238F89?style=flat-square&labelColor=000000" />
   <img src="https://img.shields.io/badge/Penetration%20Testing-C00000?style=flat-square&labelColor=000000&logo=kalilinux&logoColor=white" />
   <img src="https://img.shields.io/badge/Skill-Virtualization-404040?style=flat-square&labelColor=C00000" />
+  <img src="https://img.shields.io/badge/DevSecOps-Secure%20Coding%20Review%20System-238F89?style=flat-square&labelColor=000000" />
   <img src="https://img.shields.io/badge/Ethical%20Hacking-E87500?style=flat-square&labelColor=000000&logo=kalilinux&logoColor=white" />
   <img src="https://img.shields.io/badge/Skill-Linux-404040?style=flat-square&labelColor=C00000" />
   <img src="https://img.shields.io/badge/Kali%20Linux-404040?style=flat-square&labelColor=C00000&logo=kalilinux&logoColor=white" />
@@ -25,6 +26,7 @@
   <img src="https://img.shields.io/badge/Skill-Cybersecurity%20Awareness-404040?style=flat-square&labelColor=C00000" />
   <img src="https://img.shields.io/badge/Skill-Training-404040?style=flat-square&labelColor=C00000" />
   <img src="https://img.shields.io/badge/Skill-Communication%20&%20Leadership-404040?style=flat-square&labelColor=C00000" />
+  <img src="https://img.shields.io/badge/Python%20+%20Scapy-Network%20Sniffer-238F89?style=flat-square&labelColor=000000" />
   <img src="https://img.shields.io/badge/GitHub-404040?style=flat-square&labelColor=0070C0&logo=github&logoColor=white" />
   <img src="https://img.shields.io/badge/CodeAlpha-404040?style=flat-square&labelColor=C00000" />
   <img src="https://img.shields.io/badge/AZIAGBEDO%20KOKOU%20SODJINE%20-%20CCEP-C00000?style=flat-square" />
@@ -1305,5 +1307,5 @@ LinkedIn: https://www.linkedin.com/in/kokou-sodjin%C3%A8-aziagbedo-434b2949
 
 ## 📌 Project Information
 
-**Program Name:** Cybersecurity at CodeAlpha | **Tasks:** 2 and 4 | **Projects:** Phishing Awareness Training & Network IDS Setup | **Repository:** GitHub
+**Program Name:** Cybersecurity at CodeAlpha | **Tasks:** 1,2,3 and 4 | **Projects:** Network Sniffer - Phishing Awareness Training - Secure Coding Review & Network IDS | **Repository:** GitHub
 
