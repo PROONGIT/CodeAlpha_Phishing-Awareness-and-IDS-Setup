@@ -1117,6 +1117,8 @@ Before the attack, start these once, in separate terminals on the IDS machine (K
 
 👉 Suricata: the install script already started it as a service. Check with sudo systemctl status suricata.
 
+👉 sudo tail -f /var/log/suricata/fast.log	    # voir les alertes
+
 👉 Responder: sudo /usr/bin/python3 src/responder.py --eve /var/log/suricata/eve.json --enforce --whitelist-file config/whitelist.txt # or whitelist_lab.txt or you can do a dry-run (see responder section for command details)
 Leave it running.
 
