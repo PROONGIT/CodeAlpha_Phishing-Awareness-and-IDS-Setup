@@ -1101,7 +1101,7 @@ sudo suricata -T -c /etc/suricata/suricata.yaml -v     # config + rules OK?
 sudo tail -f /var/log/suricata/fast.log
 ```
 
-In case Suricata was already installed, edit `/etc/suricata/suricata.yaml`. Change `HOME_NET` line to your `<IP/32>`.
+In case Suricata was already installed, edit **`/etc/suricata/suricata.yaml`**. Change **`HOME_NET`** line to your `<IP/32>`. And run **`sudo systemctl restart suricata`**.
 
 * use whitelist_lab.txt : the LAN (X.X.X.0/24) is removed and the local IP (X.X.X.X/32) is added as well as the gateway.
 
