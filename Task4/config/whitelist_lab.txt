@@ -1,5 +1,5 @@
 # IPs / CIDRs that must NEVER be blocked (one per line)
 127.0.0.1
-192.168.1.1        # gateway
-192.168.1.0/24     # your own LAN (remove if you want to test blocking from it)
+10.0.0.1        # gateway
+10.0.0.2/32     # your own IP
 8.8.8.8            # DNS
