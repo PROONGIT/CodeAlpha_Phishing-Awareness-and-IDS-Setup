@@ -1090,10 +1090,43 @@ sudo tail -f /var/log/suricata/fast.log
 VirtualBox: use "Bridged" or "Internal network" with promiscuous mode "Allow All"
 on the monitoring VM so it sees the traffic of the others.
 
-## 3. Test the detection (only on machines you own)
-From a second VM (attacker, e.g. Kali):
+In a lab environment, if the IDS host and the attacker VM are both in the same subnet :
+
+* deploy as following :
+
 ```bash
-./scripts/attack_tests.sh <ip_of_victim_or_monitored_host>
+ip -br a                                   # find your interface (eth0, enp0s3...)
+sudo ./scripts/install_suricata.sh eth0 "192.168.1.43/32"    # with your own interface and your IP/32
+sudo suricata -T -c /etc/suricata/suricata.yaml -v     # config + rules OK?
+sudo tail -f /var/log/suricata/fast.log
+```
+
+In case Suricata was already installed, edit `/etc/suricata/suricata.yaml`. Change `HOME_NET` line to your `<IP/32>`.
+
+* use whitelist_lab.txt : the LAN (X.X.X.0/24) is removed and the local IP (X.X.X.X/32) is added as well as the gateway.
+
+## 3. Test the detection 
+
+A Windows VM as attacker should have **Nmap** and **curl.exe** installed.
+
+The SQLi, XSS and traversal rules only trigger when an HTTP service is running to answer. So a web server will be running in a terminal.
+
+Before the attack, start these once, in separate terminals on the IDS machine (Kali VM) :
+
+👉 Run a web server in a terminal using : **`python3 -m http.server 8000`**.
+
+👉 Suricata: the install script already started it as a service. Check with sudo systemctl status suricata.
+
+👉 Responder: sudo /usr/bin/python3 src/responder.py --eve /var/log/suricata/eve.json --enforce --whitelist-file config/whitelist.txt # or whitelist_lab.txt or you can do a dry-run (see responder section for command details)
+Leave it running.
+
+👉 Dashboard (optional): with the venv active, streamlit run src/dashboard.py -- --eve /var/log/suricata/eve.json --blocks blocks.jsonl.
+
+From a second VM (attacker):
+
+```bash
+./scripts/attack_tests.sh <ip_of_victim_or_monitored_host>  # Kali
+.\attack_tests.ps1 <ip_of_victim_or_monitored_host>   # Windows (powershell in admin mode)
 ```
 Each step prints the SID expected in `fast.log`.
 
