@@ -502,10 +502,73 @@ Result: 11 additional issues → Part B below. Each was confirmed with a proof o
 ### 🐾 Step 5: Prove each finding by exploiting it (on your own machine only)
 
 Start the vulnerable app in its own folder (this creates `app.db` and `uploads/` there):
+
 ```bash
 mkdir live && cd live && cp ../vulnerable_app.py . && python vulnerable_app.py &
 B=http://127.0.0.1:5000
 ```
+
+#### Troubleshooting
+
+Launching the app, you may get a suspended process. Run the following commands to get things right :
+
+```bash
+cat server.log
+ps aux | grep vulnerable_app
+ss -ltnp | grep 5000
+```
+
+It would return :
+
+````text
+┌──(venv)─(kali㉿kali)-[~/Task3/live]
+└─$ cat server.log
+ps aux | grep vulnerable_app
+ss -ltnp | grep 5000
+ * Serving Flask app 'vulnerable_app'
+ * Debug mode: on
+Address already in use
+Port 5000 is in use by another program. Either identify and stop that program, or start the server with a different port.
+kali      163361  0.0  1.0  52268 41820 pts/0    TN   07:49   0:00 python vulnerable_app.py
+kali      163366  0.0  1.0  52192 41624 pts/0    TN   07:49   0:00 /home/kali/Task3/venv/bin/python vulnerable_app.py
+kali      177185  0.0  0.0   6552  2384 pts/0    S+   08:16   0:00 grep --color=auto vulnerable_app
+LISTEN 4      128          0.0.0.0:5000      0.0.0.0:*    users:(("python",pid=163366,fd=7),("python",pid=163366,fd=6),("python",pid=163361,fd=6))
+                                                                             
+┌──(venv)─(kali㉿kali)-[~/Task3/live]
+└─$
+````
+
+Here, PID 163361 and 163366 with the status TN = stopped, are holding the port 5000. Kill them with:
+
+```bash
+kill -9 163361 163366
+sleep 1
+ps aux | grep vulnerable_app
+ss -ltnp | grep 5000
+```
+
+Check and run the app properly with :
+
+```bash
+setsid python vulnerable_app.py > server.log 2>&1 < /dev/null &
+disown
+sleep 1
+cat server.log
+curl -s http://127.0.0.1:5000/search?q=test
+```
+
+If cat server.log shows `Running on http://127.0.0.1:5000` with no error, and curl returns `<h1>Results for test</h1>`, the server is running well and you are good to go !
+
+---
+
+![3_troubleshooting_1.png](/Task3/screenshots/3_troubleshooting_1.png)
+
+---
+
+![3_troubleshooting_2.png](/Task3/screenshots/3_troubleshooting_2.png)
+
+---
+
 Then run the commands listed with each finding in Part A and Part B. Stop the server afterwards (`pkill -f vulnerable_app.py`).
 
 ---
